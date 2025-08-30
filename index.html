@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Calculator</title>
+  <style>
+    /* General Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #141e30, #243b55);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Wrapper for heading + calculator */
+    .wrapper {
+      text-align: center;
+      color: #fff;
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    /* Heading */
+    h1 {
+      font-size: 32px;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, #ff9500, #34d058, #00c3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 2s infinite alternate;
+    }
+
+    /* Calculator Container */
+    .calculator {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      width: 360px;
+      animation: slideUp 1s ease-in-out;
+    }
+
+    /* Display */
+    .display {
+      margin-bottom: 20px;
+    }
+
+    #screen {
+      width: 100%;
+      height: 60px;
+      font-size: 24px;
+      text-align: right;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #111;
+      color: #0f0;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+      user-select: none;   /* prevent selecting */
+      pointer-events: none; /* disable typing */
+    }
+
+    /* Buttons Grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      height: 60px;
+      font-size: 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+      background: #333;
+      color: #fff;
+    }
+
+    .btn:hover {
+      background: #555;
+      transform: scale(1.05);
+    }
+
+    .operator {
+      background: #ff9500;
+      color: #fff;
+    }
+
+    .operator:hover {
+      background: #ffb84d;
+    }
+
+    .equal {
+      grid-row: span 2;
+      background: #28a745;
+    }
+
+    .equal:hover {
+      background: #34d058;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    /* Focus effect */
+    .btn:focus {
+      outline: 2px solid #fff;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #ff9500, 0 0 10px #34d058, 0 0 20px #00c3ff; }
+      to { text-shadow: 0 0 20px #ffb84d, 0 0 30px #39ff14, 0 0 40px #00eaff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Calculator</h1>
+    <div class="calculator">
+      <div class="display">
+        <input type="text" id="screen" disabled>
+      </div>
+      <div class="buttons">
+        <!-- Row 1 -->
+        <button class="btn operator" data-value="C">C</button>
+        <button class="btn operator" data-value="back">⌫</button>
+        <button class="btn operator" data-value="%">%</button>
+        <button class="btn operator" data-value="/">÷</button>
+        <!-- Row 2 -->
+        <button class="btn" data-value="7">7</button>
+        <button class="btn" data-value="8">8</button>
+        <button class="btn" data-value="9">9</button>
+        <button class="btn operator" data-value="*">×</button>
+        <!-- Row 3 -->
+        <button class="btn" data-value="4">4</button>
+        <button class="btn" data-value="5">5</button>
+        <button class="btn" data-value="6">6</button>
+        <button class="btn operator" data-value="-">−</button>
+        <!-- Row 4 -->
+        <button class="btn" data-value="1">1</button>
+        <button class="btn" data-value="2">2</button>
+        <button class="btn" data-value="3">3</button>
+        <button class="btn operator" data-value="+">+</button>
+        <!-- Row 5 -->
+        <button class="btn zero" data-value="0">0</button>
+        <button class="btn" data-value=".">.</button>
+        <button class="btn equal" data-value="=">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const screen = document.getElementById("screen");
+    const buttons = document.querySelectorAll(".btn");
+
+    let currentInput = "";
+
+    function resetCalc() {
+      currentInput = "";
+      screen.value = "";
+    }
+
+    function isInvalidOutput(val) {
+      return val === "Infinity" || val === "Error" || val === "NaN";
+    }
+
+    // Utility to check if a character is an operator
+    function isOperator(char) {
+      return ["+", "-", "*", "/"].includes(char);
+    }
+
+    // Handle button clicks
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.value;
+
+        if (value === "C") {
+          resetCalc();
+        } else if (value === "back") {
+          if (isInvalidOutput(screen.value)) {
+            resetCalc();
+          } else {
+            currentInput = currentInput.slice(0, -1);
+            screen.value = currentInput;
+          }
+        } else if (value === "=") {
+          try {
+            if (currentInput.trim() === "") return;
+            const result = eval(currentInput);
+            if (!isFinite(result)) {
+              screen.value = "Infinity";
+              currentInput = "Infinity";
+            } else {
+              screen.value = result;
+              currentInput = result.toString();
+            }
+          } catch {
+            screen.value = "Error";
+            currentInput = "Error";
+          }
+        } else if (value === "%") {
+          let match = currentInput.match(/(\d+(\.\d+)?)$/);
+          if (match) {
+            let number = parseFloat(match[0]);
+            let percentValue = number / 100;
+            currentInput = currentInput.replace(/(\d+(\.\d+)?)$/, percentValue);
+            screen.value = currentInput;
+          }
+        } else {
+          // Prevent starting with operator
+          if (currentInput === "" && isOperator(value)) return;
+
+          // Prevent two consecutive operators
+          if (isOperator(value) && isOperator(currentInput.slice(-1))) return;
+
+          currentInput += value;
+          screen.value = currentInput;
+        }
+      });
+    });
+
+    // Handle keyboard input
+    document.addEventListener("keydown", (e) => {
+      if ((e.key >= "0" && e.key <= "9") || ["+", "-", "*", "/", "."].includes(e.key)) {
+        // Prevent starting with operator
+        if (currentInput === "" && isOperator(e.key)) return;
+
+        // Prevent two consecutive operators
+        if (isOperator(e.key) && isOperator(currentInput.slice(-1))) return;
+
+        currentInput += e.key;
+        screen.value = currentInput;
+      } else if (e.key === "Enter") {
+        try {
+          if (currentInput.trim() === "") return;
+          const result = eval(currentInput);
+          if (!isFinite(result)) {
+            screen.value = "Infinity";
+            currentInput = "Infinity";
+          } else {
+            screen.value = result;
+            currentInput = result.toString();
+          }
+        } catch {
+          screen.value = "Error";
+          currentInput = "Error";
+        }
+      } else if (e.key === "Backspace") {
+        if (isInvalidOutput(screen.value)) {
+          resetCalc();
+        } else {
+          currentInput = currentInput.slice(0, -1);
+          screen.value = currentInput;
+        }
+      } else if (e.key === "Escape") {
+        resetCalc();
+      } else if (e.key === "%") {
+        let match = currentInput.match(/(\d+(\.\d+)?)$/);
+        if (match) {
+          let number = parseFloat(match[0]);
+          let percentValue = number / 100;
+          currentInput = currentInput.replace(/(\d+(\.\d+)?)$/, percentValue);
+          screen.value = currentInput;
+        }
+      }
+    });
+
+    // Disable copy, paste, cut, select, right-click
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("paste", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
+    document.addEventListener("selectstart", e => e.preventDefault());
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+</body>
+</html>
